@@ -1,6 +1,4 @@
-
 import os
-import numpy as np
 import pandas as pd
 import tensorflow as tf
 
@@ -31,12 +29,13 @@ def predict_image(image):
     Reçoit une image OpenCV (BGR) et retourne la classe prédite.
     """
 
+    # Prétraitement centralisé
     processed_image = preprocess_image(image)
 
     # Prédiction
     predictions = model(processed_image, training=False).numpy()[0]
 
-    class_id = int(np.argmax(predictions))
+    class_id = int(predictions.argmax())
     confidence = float(predictions[class_id])
 
     return {
