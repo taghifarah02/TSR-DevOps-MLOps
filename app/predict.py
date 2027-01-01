@@ -1,9 +1,9 @@
 
 import os
-import cv2
-import numpy as np
 import pandas as pd
 import tensorflow as tf
+
+from app.preprocessing import preprocess_image
 
 
 # Chemins des fichiers
@@ -30,21 +30,13 @@ def predict_image(image):
     Reçoit une image OpenCV (BGR) et retourne la classe prédite.
     """
 
-    # Prétraitement identique à l'entraînement
-    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-
-    resized = cv2.resize(gray, (32, 32))
-
-    processed = cv2.equalizeHist(resized)
-
-    normalized = processed.astype("float32") / 255.0
-
-    processed_image = np.expand_dims(normalized, axis=(0, -1))
+    # Prétraitement centralisé
+    processed_image = preprocess_image(image)
 
     # Prédiction
     predictions = model(processed_image, training=False).numpy()[0]
 
-    class_id = int(np.argmax(predictions))
+    class_id = int(predictions.argmax())
     confidence = float(predictions[class_id])
 
     return {
