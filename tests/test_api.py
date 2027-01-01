@@ -1,7 +1,8 @@
+
 import io
 
+import cv2
 import numpy as np
-from PIL import Image
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -10,15 +11,15 @@ client = TestClient(app)
 
 
 def create_test_image():
-    image = Image.fromarray(
-        np.random.randint(0, 256, (100, 100, 3), dtype=np.uint8)
+    image = np.random.randint(
+        0, 256, (100, 100, 3), dtype=np.uint8
     )
 
-    image_bytes = io.BytesIO()
-    image.save(image_bytes, format="JPEG")
-    image_bytes.seek(0)
+    success, encoded_image = cv2.imencode(".jpg", image)
 
-    return image_bytes
+    assert success
+
+    return io.BytesIO(encoded_image.tobytes())
 
 
 def test_predict_valid_image(monkeypatch):
