@@ -6,3 +6,4 @@ numpy==1.26.4
 pandas==2.2.3
 opencv-python-headless==4.10.0.84
 pytest==9.2.0
+httpx2==2.18.4
