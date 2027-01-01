@@ -1,0 +1,14 @@
+
+venv/
+__pycache__/
+*.pyc
+.git/
+.ipynb_checkpoints/
+TSR/
+results/
+dataset/Train/
+dataset/Test/
+dataset/Meta/
+dataset/Train.csv
+dataset/Test.csv
+dataset/Meta.csv
