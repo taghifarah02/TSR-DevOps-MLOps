@@ -5,3 +5,6 @@ tensorflow==2.15.0
 numpy==1.26.4
 pandas==2.2.3
 opencv-python-headless==4.10.0.84
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.11
+alembic==1.20.1

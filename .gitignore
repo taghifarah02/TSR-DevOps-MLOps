@@ -13,6 +13,7 @@ frontend/.vite/
 # Environment variables
 .env
 .env.*
+!.env.example
 
 # IDE
 .vscode/
@@ -33,3 +34,17 @@ dataset/Meta.csv
 *.log
 .DS_Store
 Thumbs.db
+
+
+
+# Test and coverage artifacts
+.coverage
+coverage.xml
+.pytest_cache/
+
+# Temporary test files
+corrupted.jpg
+invalid.txt
+
+# Local dependency lock backup
+requirements-dev-lock.backup.txt

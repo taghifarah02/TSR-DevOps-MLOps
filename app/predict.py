@@ -1,3 +1,4 @@
+
 import os
 import pandas as pd
 import tensorflow as tf
@@ -7,6 +8,9 @@ from app.preprocessing import preprocess_image
 
 # Chemins des fichiers
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Version du modèle utilisé par l'API
+MODEL_VERSION = "1.0.0"
 
 MODEL_PATH = os.path.join(BASE_DIR, "models", "tsr_model.h5")
 LABELS_PATH = os.path.join(BASE_DIR, "dataset", "labels.csv")
@@ -41,5 +45,6 @@ def predict_image(image):
     return {
         "class_id": class_id,
         "class_name": labels[class_id],
-        "confidence": round(confidence * 100, 2)
+        "confidence": round(confidence * 100, 2),
+        "model_version": MODEL_VERSION
     }
