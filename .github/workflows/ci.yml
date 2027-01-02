@@ -71,6 +71,85 @@ jobs:
         working-directory: frontend
         run: npm run build
 
+  e2e-tests:
+    name: E2E - Playwright browser tests
+    runs-on: ubuntu-latest
+
+    env:
+      POSTGRES_DB: tsr_test_db
+      POSTGRES_USER: tsr_test_user
+      POSTGRES_PASSWORD: tsr_ci_password
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Start application with Docker Compose
+        run: docker compose up -d --build
+
+      - name: Apply database migrations
+        run: docker compose exec backend alembic upgrade head
+
+      - name: Wait for application readiness
+        run: |
+          for i in {1..30}; do
+            if curl -fsS http://localhost:8000/health > /dev/null &&
+               curl -fsS http://localhost:8080 > /dev/null; then
+              echo "Application is ready."
+              exit 0
+            fi
+            echo "Waiting for application..."
+            sleep 5
+          done
+          echo "Application did not become ready."
+          docker compose logs
+          exit 1
+
+      - name: Run E2E tests and verify PostgreSQL persistence
+        working-directory: frontend
+        run: |
+          cd ..
+          BEFORE=$(docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tA -c "SELECT COUNT(*) FROM predictions;")
+
+          cd frontend
+          npm run test:e2e
+
+          cd ..
+          AFTER=$(docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tA -c "SELECT COUNT(*) FROM predictions;")
+
+          echo "Predictions before E2E: $BEFORE"
+          echo "Predictions after E2E: $AFTER"
+
+          if [ "$AFTER" -le "$BEFORE" ]; then
+            echo "ERROR: E2E prediction was not persisted in PostgreSQL."
+            exit 1
+          fi
+
+          echo "E2E prediction successfully persisted."
+
+      - name: Show Docker logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop Docker Compose
+        if: always()
+        run: docker compose down
+
   sonarcloud:
     name: SonarCloud - Code analysis
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'

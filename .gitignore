@@ -48,3 +48,9 @@ invalid.txt
 
 # Local dependency lock backup
 requirements-dev-lock.backup.txt
+
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
+frontend/playwright/.cache/
