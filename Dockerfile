@@ -16,6 +16,10 @@ RUN pip install --no-cache-dir --only-binary=:all: -r requirements.txt
 # Copier le code de l'API
 COPY app/ ./app/
 
+# Copier la configuration et les migrations Alembic
+COPY alembic.ini .
+COPY migrations/ ./migrations/
+
 # Copier le modèle et les labels
 COPY models/tsr_model.h5 ./models/tsr_model.h5
 COPY dataset/labels.csv ./dataset/labels.csv
